@@ -199,6 +199,10 @@ def fetch_grapheneos_packages():
         # rewrite apk names to absolute URLs
         for v in pkg.get("variants", {}).values():
             v["apks"] = [f"{base}/packages/{name}/{v.get('versionCode')}/{apk}" if not str(apk).startswith("https://") else apk for apk in v.get("apks", [])]
+            # direct full-apk downloads: make br size/hash reflect the actual downloaded file
+            if v.get("apkSizes"):
+                v["apkBrSizes"] = list(v["apkSizes"])
+                v["apkBrHashes"] = list(v.get("apkHashes", []))
         out[name] = pkg
     return out
 

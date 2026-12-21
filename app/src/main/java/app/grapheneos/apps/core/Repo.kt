@@ -437,7 +437,10 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, val abis: A
     fun calculateDownloadSize(deltaSourceIndex: Int, installedSplits: Map<String, String>, apks: List<Apk>): Long {
         if (deltaSourceIndex >= 0) {
             return apks.sumOf {
-                if (installedSplits.contains(it.name)) {
+                val isDirect = it.downloadUrl(it.name).startsWith("https://")
+                if (isDirect) {
+                    it.size
+                } else if (installedSplits.contains(it.name)) {
                     val deltaSize = it.deltaSizes[deltaSourceIndex]
                     if (deltaSize > 0) deltaSize else it.compressedSize
                 } else {
@@ -445,7 +448,9 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, val abis: A
                 }
             }
         }
-        return apks.sumOf { it.compressedSize }
+        return apks.sumOf {
+            if (it.downloadUrl(it.name).startsWith("https://")) it.size else it.compressedSize
+        }
     }
 
     fun collectNeededApks(config: Configuration): List<Apk> {

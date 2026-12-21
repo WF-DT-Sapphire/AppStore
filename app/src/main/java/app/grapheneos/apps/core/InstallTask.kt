@@ -143,7 +143,8 @@ class InstallTask(
             coroutineScope {
                 apks.forEach { apk ->
                     launch {
-                        val deltaBaseFd = obtainDeltaBaseFd(apk)
+                        val isDirectUrl = apk.downloadUrl(apk.name).startsWith("https://")
+                        val deltaBaseFd = if (isDirectUrl) null else obtainDeltaBaseFd(apk)
                         try {
                             obtainAndWriteApk(apk, session, deltaBaseFd)
                         } finally {

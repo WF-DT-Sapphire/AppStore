@@ -36,7 +36,7 @@ FDROID_APPS = [
     {
         "name": "com.aurora.store",
         "fdroid": "com.aurora.store",
-        "source": "F_Droid",
+        "source": "GitHub",
         "description": "Aurora Store - cliente alternativo para a Play Store, focado em privacidade.",
     },
 ]

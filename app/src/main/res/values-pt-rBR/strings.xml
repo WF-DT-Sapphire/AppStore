@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Loja de Apps</string>
+
+    <string name="pkg_status_disabled">Desativado</string>
+    <string name="pkg_status_update_available">Atualização disponível (%1$s)</string>
+    <string name="pkg_status_installed">Instalado</string>
+    <string name="pkg_status_downloading">Baixando: %1$d%% de %2$s</string>
+    <string name="pkg_status_downloading_update">Baixando atualização: %1$d%% de %2$s</string>
+    <string name="pkg_status_pending_download">Download pendente</string>
+    <string name="pkg_status_pending_install">Pendente</string>
+    <string name="pkg_status_installing">Instalando</string>
+    <string name="pkg_status_unpacking">Descompactando</string>
+    <string name="pkg_status_waiting_for_confirmation">Aguardando confirmação</string>
+    <string name="pkg_status_shared_library">Biblioteca compartilhada, %1$s</string>
+
+    <string name="btn_install">Instalar</string>
+    <string name="btn_open">Abrir</string>
+    <string name="btn_update">Atualizar</string>
+    <string name="btn_enable_package">Ativar</string>
+
+    <string name="menu_item_all_packages">Todos os pacotes</string>
+    <string name="menu_item_uninstall">Desinstalar</string>
+    <string name="menu_item_uninstall_updates">Desinstalar atualizações</string>
+
+    <string name="pkg_installed_version">Versão instalada</string>
+    <string name="pkg_available_version">Versão disponível</string>
+
+    <string name="pkg_description">Descrição</string>
+    <string name="pkg_release_notes">Notas da versão</string>
+    <string name="pkg_dependencies">Dependências</string>
+
+    <string name="pkg_source_grapheneos">GrapheneOS</string>
+    <string name="pkg_source_grapheneos_build">Build do GrapheneOS</string>
+    <string name="pkg_source_mirror">Espelho</string>
+    <string name="pkg_source_google">Google (espelho)</string>
+
+    <string name="settings">Configurações</string>
+    <string name="open_settings">Abrir configurações</string>
+
+    <string name="updates_screen_title">Atualizações</string>
+
+    <plurals name="number_of_updates">
+        <item quantity="one">%d atualização</item>
+        <item quantity="other">%d atualizações</item>
+    </plurals>
+
+    <string name="no_available_updates">Nenhuma atualização disponível</string>
+
+    <string name="cancel">Cancelar</string>
+    <string name="cancelling_download">Cancelando download</string>
+
+    <string name="dismiss">Dispensar</string>
+
+    <plurals name="cancel_plural">
+        <item quantity="one">Cancelar</item>
+        <item quantity="other">Cancelar tudo</item>
+    </plurals>
+
+    <plurals name="start_update_button">
+        <item quantity="one">Atualizar</item>
+        <item quantity="other">Atualizar tudo</item>
+    </plurals>
+
+    <string name="installation_failed">Falha na instalação</string>
+
+    <string name="search">Pesquisar</string>
+
+    <string name="release_channel">Canal de lançamento</string>
+    <string name="release_channel_alpha">Alfa</string>
+    <string name="release_channel_beta">Beta</string>
+    <string name="release_channel_stable">Estável</string>
+
+    <string name="notif_download_in_progress">Baixando arquivos, %1$s restante</string>
+
+    <string name="notif_title_pending_user_action">Ação necessária</string>
+    <string name="notif_text_pending_user_action_install">Confirmar instalação de %1$s, versão %2$s</string>
+    <string name="notif_text_pending_user_action_update">Confirmar atualização de %1$s para a versão %2$s</string>
+
+    <string name="notif_group_auto_update">Atualização automática</string>
+    <string name="notif_auto_update_all_up_to_date">Os apps estão atualizados</string>
+    <string name="notif_ch_auto_update_updated_packages">Apps atualizados</string>
+    <string name="notif_auto_update_updated_package_title">App atualizado</string>
+    <string name="notif_auto_update_updated_package_text">%1$s atualizado para a versão %2$s</string>
+    <string name="notif_ch_auto_update_confirmation_required">Confirmação necessária</string>
+    <string name="notif_ch_auto_update_failed">Falha na atualização automática</string>
+    <string name="notif_ch_background_update_check_failed">Falha na verificação de atualizações em segundo plano</string>
+    <string name="notif_ch_updates_available">Atualizações disponíveis</string>
+
+    <string name="notif_pkg_update_available_text">%1$s, versão %2$s</string>
+    <plurals name="notif_pkg_updates_available_title">
+        <item quantity="one">Atualização disponível, %1$s</item>
+        <item quantity="other">Atualizações disponíveis, %1$s</item>
+    </plurals>
+
+    <string name="notif_ch_downloading_app">Download de app</string>
+    <string name="notif_missing_dependency">Dependência ausente</string>
+    <string name="notif_installation_failed">Falha na instalação</string>
+    <string name="notif_download_failed">Falha no download</string>
+
+    <string name="unable_to_fetch_app_list">Não foi possível obter a lista de apps</string>
+    <string name="app_update_check_failed">Falha ao verificar atualizações de apps</string>
+
+    <string name="main_screen_unable_to_fetch_app_list_initial">Não foi possível obter a lista de apps. Deslize para baixo para tentar novamente.</string>
+
+    <string name="uninstall_failed">Falha na desinstalação</string>
+
+    <string name="msg_unable_to_download_pkg">Não foi possível baixar %1$s</string>
+    <string name="msg_unable_to_install_pkg">Não foi possível instalar %1$s</string>
+    <string name="msg_unable_to_uninstall_pkg">Não foi possível desinstalar %1$s</string>
+
+    <string name="error_details_prefix">Detalhes: \n</string>
+    <string name="snackbar_action_details">Detalhes</string>
+
+    <string name="err_title_missing_dependency">Dependência ausente</string>
+    <string name="err_msg_dependency_resolution_dep_missing_in_repo">%1$s depende de %2$s, que não está na lista de pacotes disponíveis.</string>
+    <string name="err_msg_dependency_resolution_dep_disabled">%1$s depende de %2$s, que está desativado.</string>
+    <string name="err_msg_dependency_resolution_dep_not_installed">%1$s depende de %2$s, que não está instalado.</string>
+
+    <string name="download_error_user_restriction">a política deste dispositivo impede a instalação de apps</string>
+    <plurals name="download_error_packages_busy">
+        <item quantity="one">este pacote está sendo instalado em outro usuário</item>
+        <item quantity="other">um ou mais destes pacotes estão sendo instalados em outro usuário</item>
+    </plurals>
+    <string name="download_error_delta_base_apk_invalid">a atualização delta falhou porque o checksum do app instalado não corresponde ao valor esperado. Tentar atualizar novamente fará o download do app completo, o que usa mais dados</string>
+
+    <string name="network_error_unable_to_connect_to_server">Não foi possível conectar ao servidor</string>
+    <string name="network_error_connection_timed_out">A conexão com o servidor expirou</string>
+    <string name="network_error_unknown_host_name">Não foi possível resolver o nome do servidor</string>
+
+    <string name="installer_error_conflict">o pacote entra em conflito com outro pacote já instalado neste dispositivo</string>
+    <string name="installer_error_version_downgrade">uma versão mais recente do pacote já está instalada neste dispositivo</string>
+    <string name="installer_error_insufficient_storage">espaço de armazenamento insuficiente</string>
+
+    <string name="err_msg_uninstall_restricted">não é permitido desinstalar este pacote</string>
+
+    <string name="err_title_pkg_is_installing">O pacote está sendo instalado</string>
+    <string name="err_title_dep_is_installing">A dependência está sendo instalada</string>
+    <string name="err_msg_pkg_is_installing">%1$s está sendo instalado. Tente novamente após a conclusão da instalação.</string>
+
+    <string name="btn_copy">Copiar</string>
+
+    <string name="notification_permission_dialog_title">Permissão de notificações ausente</string>
+    <string name="notification_permission_dialog_message">Permita notificações para ser avisado sobre atualizações de apps, status de download e instalação.</string>
+
+    <string name="dont_show_again">Não mostrar novamente</string>
+</resources>

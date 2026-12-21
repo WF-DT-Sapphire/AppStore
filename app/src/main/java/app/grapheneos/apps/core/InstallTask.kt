@@ -307,7 +307,7 @@ class InstallTask(
 
     private suspend fun obtainAndWriteApk(apk: Apk, session: Session, deltaBaseFd: FileDescriptor?) {
         val directUrl = apk.downloadUrl(apk.name)
-        val isDirectUrl = directUrl.startsWith("https://") || directUrl.startsWith("http://")
+        val isDirectUrl = directUrl.startsWith("https://")
 
         val fileName = if (isDirectUrl) {
             apk.name.substringAfterLast('/')
@@ -339,7 +339,11 @@ class InstallTask(
                 // apk is already fully downloaded
                 if (curSize == fullSize) {
                     downloadProgress.getAndAdd(curSize)
-                    uncompressAndWriteApk(fd.v, path, fullSize, apk, deltaBaseFd, session)
+                    if (isDirectUrl) {
+                        writeApkDirectly(fd.v, apk, session)
+                    } else {
+                        uncompressAndWriteApk(fd.v, path, fullSize, apk, deltaBaseFd, session)
+                    }
                     return
                 }
 

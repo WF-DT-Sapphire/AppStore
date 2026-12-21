@@ -192,11 +192,16 @@ class RPackageContainer(val repo: Repo, val packageName: String,
     }.toTypedArray()
 
     val iconUrl: String? = run {
-        val iconType = json.opt("iconType") as String?
-        if (iconType != null) {
-            "$REPO_BASE_URL/packages/$manifestPackageName/icon.$iconType"
+        val explicit = json.opt("iconUrl") as String?
+        if (explicit != null) {
+            explicit
         } else {
-            null
+            val iconType = json.opt("iconType") as String?
+            if (iconType != null) {
+                "$REPO_BASE_URL/packages/$manifestPackageName/icon.$iconType"
+            } else {
+                null
+            }
         }
     }
     val iconSha256: String? = if (iconUrl != null) json.getString("iconSha256") else null
@@ -605,7 +610,7 @@ class Apk(
     }
 
     fun downloadUrl(fileName: String): String {
-        if (fileName.startsWith("https://") || fileName.startsWith("http://")) {
+        if (fileName.startsWith("https://")) {
             return fileName
         }
         return "$REPO_BASE_URL/packages/${pkg.manifestPackageName}/${pkg.versionCode}/${fileName}"

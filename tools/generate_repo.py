@@ -31,6 +31,16 @@ GITHUB_APPS = [
     },
 ]
 
+# Apps from F-Droid (latest)
+FDROID_APPS = [
+    {
+        "name": "com.aurora.store",
+        "fdroid": "com.aurora.store",
+        "source": "GitHub",
+        "description": "Aurora Store - cliente alternativo para a Play Store, focado em privacidade.",
+    },
+]
+
 # Packages to copy from GrapheneOS repo metadata (kept as-is)
 COPY_FROM_GRAPHENEOS = [
     "com.google.android.markup",
@@ -86,6 +96,45 @@ def cert_sha256(apksigner, apk):
         raise SystemExit(f"no cert digest for {apk}\n{out[:500]}")
     return m.group(1).replace(":", "").replace(" ", "").lower()
 
+def build_fdroid_package(spec, aapt, apksigner, tmpdir):
+    info = gh_get(f"https://f-droid.org/api/v1/packages/{spec['fdroid']}")
+    # pick highest versionCode
+    pkg = sorted(info.get("packages", []), key=lambda x: x.get("versionCode", 0))[-1]
+    version_code = pkg["versionCode"]
+    version_name = pkg.get("versionName", str(version_code))
+    url = f"https://f-droid.org/repo/{spec['fdroid']}_{version_code}.apk"
+    apk_path = os.path.join(tmpdir, f"{spec['name']}_{version_code}.apk")
+    print(f"downloading fdroid {spec['fdroid']} {version_name} ({version_code})", file=sys.stderr)
+    download(url, apk_path)
+    badging = aapt_badging(aapt, apk_path)
+    if badging["package"] != spec["name"]:
+        raise SystemExit(f"package mismatch: expected {spec['name']} got {badging['package']}")
+    cert = cert_sha256(apksigner, apk_path)
+    apk_hash = sha256_hex(apk_path)
+    size = os.path.getsize(apk_path)
+    label = badging["label"] or spec["name"]
+    return spec["name"], {
+        "source": spec["source"],
+        "description": spec.get("description", ""),
+        "signatures": [cert],
+        "noCode": False,
+        "isTopLevel": spec.get("isTopLevel", True),
+        "isSharedLibrary": False,
+        "variants": {
+            str(version_code): {
+                "label": label,
+                "versionName": version_name,
+                "minSdk": badging["minSdk"] or 21,
+                "channel": "stable",
+                "apks": [url],
+                "apkHashes": [apk_hash],
+                "apkSizes": [size],
+                "apkBrSizes": [size],
+                "apkBrHashes": [apk_hash],
+            }
+        },
+    }
+
 def build_github_package(spec, aapt, apksigner, tmpdir):
     rel = gh_get(f"https://api.github.com/repos/{spec['repo']}/releases/latest")
     assets = rel.get("assets", [])
@@ -136,12 +185,21 @@ def fetch_grapheneos_packages():
     data = urllib.request.urlopen(req, timeout=60).read()
     # sjson: json + \n + 100 bytes sig + \n
     obj = json.loads(data[:-102])
+    base = "https://apps.grapheneos.org"
     out = {}
     for name in COPY_FROM_GRAPHENEOS:
-        if name in obj["packages"]:
-            out[name] = obj["packages"][name]
-        else:
+        if name not in obj["packages"]:
             print(f"warning: {name} not found in grapheneos metadata", file=sys.stderr)
+            continue
+        pkg = obj["packages"][name]
+        # rewrite icon to absolute URL so it works when hosted on our repo
+        icon_type = pkg.get("iconType")
+        if icon_type:
+            pkg["iconUrl"] = f"{base}/packages/{name}/icon.{icon_type}"
+        # rewrite apk names to absolute URLs
+        for v in pkg.get("variants", {}).values():
+            v["apks"] = [f"{base}/packages/{name}/{v.get('versionCode')}/{apk}" if not str(apk).startswith("https://") else apk for apk in v.get("apks", [])]
+        out[name] = pkg
     return out
 
 def main():
@@ -151,6 +209,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmpdir:
         for spec in GITHUB_APPS:
             name, pkg = build_github_package(spec, aapt, apksigner, tmpdir)
+            packages[name] = pkg
+        for spec in FDROID_APPS:
+            name, pkg = build_fdroid_package(spec, aapt, apksigner, tmpdir)
             packages[name] = pkg
     meta = {
         "time": int(__import__("time").time()),

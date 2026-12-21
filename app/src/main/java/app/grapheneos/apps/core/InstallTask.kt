@@ -467,16 +467,19 @@ class InstallTask(
         }
     }
 
+    private fun apkSessionName(apk: Apk): String = apk.name.substringAfterLast('/').substringBefore('?').substringBefore('#')
+
     private suspend fun writeApkDirectly(fd: FileDescriptor, apk: Apk, session: Session) {
+        val name = apkSessionName(apk)
         lseekToStart(fd)
         if (!checkSha256(fd, apk.size, apk.sha256)) {
-            throw GeneralSecurityException("sha256 mismatch for ${apk.name}")
+            throw GeneralSecurityException("sha256 mismatch for $name")
         }
         lseekToStart(fd)
         val progress = AtomicLong()
         FileInputStream(fd).use { inputStream ->
-            session.openWrite(apk.name, 0, apk.size).use { outputStream ->
-                inputStream.copyTo2(apk.size, outputStream, job, apk.name, progress)
+            session.openWrite(name, 0, apk.size).use { outputStream ->
+                inputStream.copyTo2(apk.size, outputStream, job, name, progress)
             }
         }
     }
@@ -580,9 +583,10 @@ class InstallTask(
                 lseekToStart(uncompressedFd.v)
             }
 
+            val sessionName = apkSessionName(apk)
             FileInputStream(uncompressedFd.v).use { inputStream ->
-            session.openWrite(apk.name, 0, apk.size).use { outputStream ->
-                inputStream.copyTo2(apk.size, outputStream, job, apk.name)
+            session.openWrite(sessionName, 0, apk.size).use { outputStream ->
+                inputStream.copyTo2(apk.size, outputStream, job, sessionName)
             }}
         }
     }

@@ -70,8 +70,19 @@ class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
             }
         }
 
+        val allowedPackages = setOf(
+            "com.google.android.markup",
+            "app.vanadium.browser",
+            "app.vanadium.config",
+            "app.vanadium.webview",
+        )
+
         for (manifestPackageName in packagesJson.keys()) {
             val packageContainerJson = packagesJson.getJSONObject(manifestPackageName)
+
+            if (manifestPackageName !in allowedPackages) {
+                continue
+            }
 
             if (!checkStaticDeps(packageContainerJson, manifestPackageName, this)) {
                 continue
@@ -676,7 +687,12 @@ private fun checkStaticDeps(json: JSONObject, dependentManifestPkgName: String, 
             // be a system package instead, unless it's our own package
             val enforceSystemPkg = dep.lhs != selfPkgName
             if (!checkPackageDep(dep, dependentManifestPkgName, repo, enforceSystemPkg)) {
-                return false
+                // Original behavior blocks non-system packages (GrapheneOS preinstalled apps).
+                // Allow listing/installing in non-privileged/custom-store contexts.
+                val isSelfPackageDep = dep.lhs == dependentManifestPkgName
+                if (isPrivilegedInstaller || !isSelfPackageDep) {
+                    return false
+                }
             }
         }
     }

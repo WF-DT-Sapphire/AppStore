@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pref_labels_entries_background_update_check_interval">
+        <item>1 hora</item>
+        <item>2 horas</item>
+        <item>6 horas</item>
+        <item>9 horas</item>
+        <item>12 horas</item>
+        <item>24 horas</item>
+        <item>1 semana</item>
+    </string-array>
+
+    <string-array name="pref_labels_network_type_for_auto_updates">
+        <item>Qualquer</item>
+        <item>Sem roaming</item>
+        <item>Não limitada</item>
+    </string-array>
+
+    <string name="pref_background_update_check">Verificar atualizações</string>
+    <string name="pref_background_update_check_summary_on">Verificar atualizações periodicamente em segundo plano</string>
+    <string name="pref_background_update_check_summary_off">A verificação periódica em segundo plano está desativada</string>
+
+    <string name="pref_background_update_check_interval">Intervalo de verificação</string>
+    <string name="pref_auto_update_packages">Atualizar apps automaticamente</string>
+    <string name="pref_network_type_for_auto_updates">Tipo de rede permitido para atualizações automáticas</string>
+
+    <string name="pref_always_allow_noCode_updates">Sempre permitir atualizações automáticas de arquivos de configuração e recursos</string>
+    <string name="pref_always_allow_noCode_updates_summary_on">Permitir essas atualizações mesmo se as atualizações automáticas comuns estiverem desativadas</string>
+    <string name="pref_always_allow_noCode_updates_summary_off">Permitir essas atualizações apenas se as atualizações automáticas comuns estiverem ativadas</string>
+</resources>

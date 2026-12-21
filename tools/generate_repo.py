@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+import base64, hashlib, json, os, re, subprocess, sys, tempfile, urllib.request
+from pathlib import Path
+
+REPO_DIR = Path(__file__).resolve().parent.parent / "repo"
+GRAPHENEOS_META = "https://apps.grapheneos.org/metadata.1.0.sjson"
+
+# Apps to pull from GitHub releases (always latest)
+GITHUB_APPS = [
+    {
+        "name": "md.obsidian",
+        "repo": "obsidianmd/obsidian-releases",
+        "asset_regex": r"Obsidian-.*\.apk$",
+        "source": "GitHub",
+        "description": "Obsidian - um app de anotações e base de conhecimento em Markdown, com foco em privacidade.",
+    },
+    {
+        "name": "org.akanework.gramophone",
+        "repo": "FoedusProgramme/Gramophone",
+        "asset_regex": r"Gramophone-.*release\.apk$",
+        "source": "GitHub",
+        "description": "Gramophone - reprodutor de música local simples e moderno.",
+    },
+    {
+        "name": "com.google.android.gms",
+        "repo": "microg/GmsCore",
+        "asset_regex": r"com\.google\.android\.gms-\d+\.apk$",
+        "source": "GitHub",
+        "description": "microG Services - reimplementação aberta dos Google Play Services.",
+    },
+    {
+        "name": "com.android.vending",
+        "repo": "microg/GmsCore",
+        "asset_regex": r"com\.android\.vending-\d+\.apk$",
+        "source": "GitHub",
+        "description": "microG Companion (Vending) - complemento para apps que dependem da Play Store.",
+    },
+]
+
+# Packages to copy from GrapheneOS repo metadata (kept as-is)
+COPY_FROM_GRAPHENEOS = [
+    "com.google.android.markup",
+    "app.vanadium.browser",
+    "app.vanadium.config",
+    "app.vanadium.webview",
+]
+
+def gh_get(url):
+    req = urllib.request.Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "repo-generator",
+        **({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get("GITHUB_TOKEN") else {}),
+    })
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+def download(url, path):
+    req = urllib.request.Request(url, headers={"User-Agent": "repo-generator"})
+    with urllib.request.urlopen(req, timeout=300) as r, open(path, "wb") as f:
+        while True:
+            b = r.read(1024 * 256)
+            if not b: break
+            f.write(b)
+
+def sha256_hex(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 256), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def run(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+def aapt_badging(aapt, apk):
+    out = run(aapt, "dump", "badging", apk)
+    def m(pat):
+        mm = re.search(pat, out)
+        return mm.group(1) if mm else None
+    return {
+        "package": m(r"package: name='([^']+)'"),
+        "versionCode": int(m(r"versionCode='(\d+)'")),
+        "versionName": m(r"versionName='([^']*)'") or "",
+        "label": m(r"application-label:'([^']*)'") or m(r"application: label='([^']*)'") or "",
+        "minSdk": int(m(r"sdkVersion:'(\d+)'") or "0"),
+    }
+
+def cert_sha256(apksigner, apk):
+    out = subprocess.check_output([apksigner, "verify", "--print-certs", "--verbose", apk], text=True, stderr=subprocess.STDOUT)
+    m = re.search(r"certificate SHA-256 digest: ([0-9a-fA-F: ]+)", out)
+    if not m:
+        raise SystemExit(f"no cert digest for {apk}\n{out[:500]}")
+    return m.group(1).replace(":", "").replace(" ", "").lower()
+
+def build_github_package(spec, aapt, apksigner, tmpdir):
+    rel = gh_get(f"https://api.github.com/repos/{spec['repo']}/releases/latest")
+    assets = rel.get("assets", [])
+    asset = None
+    for a in assets:
+        if re.search(spec["asset_regex"], a["name"]):
+            asset = a
+            break
+    if not asset:
+        raise SystemExit(f"no asset matching {spec['asset_regex']} in {spec['repo']}")
+    apk_path = os.path.join(tmpdir, asset["name"])
+    print(f"downloading {spec['repo']} {rel['tag_name']} -> {asset['name']}", file=sys.stderr)
+    download(asset["browser_download_url"], apk_path)
+    badging = aapt_badging(aapt, apk_path)
+    if badging["package"] != spec["name"]:
+        raise SystemExit(f"package mismatch: expected {spec['name']} got {badging['package']}")
+    cert = cert_sha256(apksigner, apk_path)
+    digest = asset.get("digest") or ""
+    apk_hash = digest.replace("sha256:", "") if digest.startswith("sha256:") else sha256_hex(apk_path)
+    size = asset["size"]
+    label = badging["label"] or spec["name"]
+    version_code = badging["versionCode"]
+    version_name = badging["versionName"] or rel.get("tag_name", "").lstrip("v")
+    return spec["name"], {
+        "source": spec["source"],
+        "description": spec.get("description", ""),
+        "signatures": [cert],
+        "noCode": False,
+        "isTopLevel": True,
+        "isSharedLibrary": False,
+        "variants": {
+            str(version_code): {
+                "label": label,
+                "versionName": version_name,
+                "minSdk": badging["minSdk"] or 21,
+                "channel": "stable",
+                "apks": [asset["browser_download_url"]],
+                "apkHashes": [apk_hash],
+                "apkSizes": [size],
+                "apkBrSizes": [size],
+                "apkBrHashes": [apk_hash],
+            }
+        },
+    }
+
+def fetch_grapheneos_packages():
+    req = urllib.request.Request(GRAPHENEOS_META, headers={"User-Agent": "repo-generator"})
+    data = urllib.request.urlopen(req, timeout=60).read()
+    # sjson: json + \n + 100 bytes sig + \n
+    obj = json.loads(data[:-102])
+    out = {}
+    for name in COPY_FROM_GRAPHENEOS:
+        if name in obj["packages"]:
+            out[name] = obj["packages"][name]
+        else:
+            print(f"warning: {name} not found in grapheneos metadata", file=sys.stderr)
+    return out
+
+def main():
+    aapt = os.environ.get("AAPT2", "aapt2")
+    apksigner = os.environ.get("APKSIGNER", "apksigner")
+    packages = fetch_grapheneos_packages()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for spec in GITHUB_APPS:
+            name, pkg = build_github_package(spec, aapt, apksigner, tmpdir)
+            packages[name] = pkg
+    meta = {
+        "time": int(__import__("time").time()),
+        "packages": packages,
+    }
+    REPO_DIR.mkdir(parents=True, exist_ok=True)
+    out = REPO_DIR / "metadata.1.json"
+    out.write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"wrote {out} ({len(packages)} packages)", file=sys.stderr)
+
+if __name__ == "__main__":
+    main()

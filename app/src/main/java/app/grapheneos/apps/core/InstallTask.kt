@@ -306,20 +306,27 @@ class InstallTask(
     }
 
     private suspend fun obtainAndWriteApk(apk: Apk, session: Session, deltaBaseFd: FileDescriptor?) {
-        val fileName = StringBuilder(apk.name).run {
-            append('.')
-            if (deltaBaseFd != null) {
-                append(rPackage.availableDeltaVersions[deltaSourceIndex])
-                append(".ina")
-            } else {
-                append("br")
+        val directUrl = apk.downloadUrl(apk.name)
+        val isDirectUrl = directUrl.startsWith("https://") || directUrl.startsWith("http://")
+
+        val fileName = if (isDirectUrl) {
+            apk.name.substringAfterLast('/')
+        } else {
+            StringBuilder(apk.name).run {
+                append('.')
+                if (deltaBaseFd != null) {
+                    append(rPackage.availableDeltaVersions[deltaSourceIndex])
+                    append(".ina")
+                } else {
+                    append("br")
+                }
+                toString()
             }
-            toString()
         }
         val file = File(apksDir, fileName)
         val path = file.path
         val tmpPath = "$path.tmp"
-        val fullSize = if (deltaBaseFd != null) apk.deltaSizes[deltaSourceIndex] else apk.compressedSize
+        val fullSize = if (deltaBaseFd != null) apk.deltaSizes[deltaSourceIndex] else if (isDirectUrl) apk.size else apk.compressedSize
 
         // Check whether this apk is already partially or fully downloaded
         try {
@@ -352,11 +359,16 @@ class InstallTask(
                         downloadProgress.getAndAdd(curSize)
                     }
                     try {
-                        download(apk.downloadUrl(fileName), tmpFd.v, curSize, fullSize)
+                        val url = if (isDirectUrl) directUrl else apk.downloadUrl(fileName)
+                        download(url, tmpFd.v, curSize, fullSize)
                     } finally {
                         fsyncAndRename(tmpFd.v, tmpPath, path)
                     }
-                    uncompressAndWriteApk(tmpFd.v, path, fullSize, apk, deltaBaseFd, session)
+                    if (isDirectUrl) {
+                        writeApkDirectly(tmpFd.v, apk, session)
+                    } else {
+                        uncompressAndWriteApk(tmpFd.v, path, fullSize, apk, deltaBaseFd, session)
+                    }
                 }
             }
             return
@@ -365,11 +377,16 @@ class InstallTask(
         // cached apk not found
         openTempFileFd(tmpPath).use { tmpFd ->
             try {
-                download(apk.downloadUrl(fileName), tmpFd.v, curSize = 0L, fullSize)
+                val url = if (isDirectUrl) directUrl else apk.downloadUrl(fileName)
+                download(url, tmpFd.v, curSize = 0L, fullSize)
             } finally {
                 fsyncAndRename(tmpFd.v, tmpPath, path)
             }
-            uncompressAndWriteApk(tmpFd.v, path, fullSize, apk, deltaBaseFd, session)
+            if (isDirectUrl) {
+                writeApkDirectly(tmpFd.v, apk, session)
+            } else {
+                uncompressAndWriteApk(tmpFd.v, path, fullSize, apk, deltaBaseFd, session)
+            }
         }
     }
 
@@ -442,6 +459,20 @@ class InstallTask(
                 session.openWrite(name, 0, size).use { outputStream ->
                     inputStream.copyTo2(size, outputStream, job, name)
                 }
+            }
+        }
+    }
+
+    private suspend fun writeApkDirectly(fd: FileDescriptor, apk: Apk, session: Session) {
+        lseekToStart(fd)
+        if (!checkSha256(fd, apk.size, apk.sha256)) {
+            throw GeneralSecurityException("sha256 mismatch for ${apk.name}")
+        }
+        lseekToStart(fd)
+        val progress = AtomicLong()
+        FileInputStream(fd).use { inputStream ->
+            session.openWrite(apk.name, 0, apk.size).use { outputStream ->
+                inputStream.copyTo2(apk.size, outputStream, job, apk.name, progress)
             }
         }
     }

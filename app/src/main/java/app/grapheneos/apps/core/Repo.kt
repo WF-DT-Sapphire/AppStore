@@ -70,19 +70,8 @@ class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
             }
         }
 
-        val allowedPackages = setOf(
-            "com.google.android.markup",
-            "app.vanadium.browser",
-            "app.vanadium.config",
-            "app.vanadium.webview",
-        )
-
         for (manifestPackageName in packagesJson.keys()) {
             val packageContainerJson = packagesJson.getJSONObject(manifestPackageName)
-
-            if (manifestPackageName !in allowedPackages) {
-                continue
-            }
 
             if (!checkStaticDeps(packageContainerJson, manifestPackageName, this)) {
                 continue
@@ -614,7 +603,12 @@ class Apk(
         }
     }
 
-    fun downloadUrl(fileName: String) = "$REPO_BASE_URL/packages/${pkg.manifestPackageName}/${pkg.versionCode}/${fileName}"
+    fun downloadUrl(fileName: String): String {
+        if (fileName.startsWith("https://") || fileName.startsWith("http://")) {
+            return fileName
+        }
+        return "$REPO_BASE_URL/packages/${pkg.manifestPackageName}/${pkg.versionCode}/${fileName}"
+    }
 
     enum class Type {
         UNCONDITIONAL,

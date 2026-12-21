@@ -28,9 +28,16 @@ private const val KEY_VERSION = BuildConfig.REPO_KEY_VERSION
 
 private val cacheFile = AtomicFile2("repo")
 
-fun fetchRepo(currentRepo: Repo): Repo {
+private fun metadataUrl(): String {
+    return if (PUBLIC_KEY.isBlank()) {
+        "$REPO_BASE_URL/metadata.$METADATA_VERSION.json"
+    } else {
+        "$REPO_BASE_URL/metadata.$METADATA_VERSION.$KEY_VERSION.sjson"
+    }
+}
 
-    val url = "$REPO_BASE_URL/metadata.$METADATA_VERSION.$KEY_VERSION.sjson"
+fun fetchRepo(currentRepo: Repo): Repo {
+    val url = metadataUrl()
 
     return if (!currentRepo.isDummy) {
         openConnection(null, url) {
@@ -62,24 +69,27 @@ fun fetchRepo(currentRepo: Repo): Repo {
 private fun fetchInner(conn: HttpURLConnection, minTimestamp: Long): Repo {
     val eTag = conn.getHeaderField("ETag") ?: ""
 
-    val unverifiedBytes = conn.inputStream.use {
+    val bytes = conn.inputStream.use {
         it.readBytes()
     }
 
-    // format:
-    // JSON as UTF-8 string
-    // 1 byte of newline
-    // 100 bytes of base64 encoded signature (its real size is 74 bytes)
-    // 1 byte of newline
+    val verifiedJson: ByteArray = if (PUBLIC_KEY.isBlank()) {
+        // plain JSON metadata (unsigned repo, trusted by HTTPS/pinning)
+        bytes
+    } else {
+        // format:
+        // JSON as UTF-8 string
+        // 1 byte of newline
+        // 100 bytes of base64 encoded signature (its real size is 74 bytes)
+        // 1 byte of newline
+        val unverifiedJson: ByteArray = bytes.copyOfRange(0, bytes.size - 102)
+        val signature: String =
+            bytes.copyOfRange(bytes.size - 101, bytes.size - 1)
+                .toString(UTF_8)
 
-    val unverifiedJson: ByteArray = unverifiedBytes.copyOfRange(0, unverifiedBytes.size - 102)
-    val signature: String =
-        unverifiedBytes.copyOfRange(unverifiedBytes.size - 101, unverifiedBytes.size - 1)
-            .toString(UTF_8)
-
-    FileVerifier(PUBLIC_KEY).verifySignature(unverifiedJson, signature)
-
-    val verifiedJson = unverifiedJson
+        FileVerifier(PUBLIC_KEY).verifySignature(unverifiedJson, signature)
+        unverifiedJson
+    }
 
     val repo = Repo(JSONObject(verifiedJson.toString(UTF_8)), eTag)
 

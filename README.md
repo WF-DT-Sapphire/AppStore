@@ -1,52 +1,43 @@
-# AppStore (fork)
+# Store
 
-Fork do [GrapheneOS AppStore](https://github.com/GrapheneOS/AppStore) (licença MIT), mantendo a interface (UI) e a marcação visual do projeto original.
+Fork do [GrapheneOS/AppStore](https://github.com/GrapheneOS/AppStore) com catálogo próprio.
 
-## Mudanças neste fork
+## O que este fork faz
 
-- **Catálogo padrão removido**: o repositório de apps da GrapheneOS não vem configurado por padrão (o app inicia sem um repositório padrão).
-- **Tradução pt-BR**: adicionada localização em português do Brasil (`values-pt-rBR`).
+- Usa um catálogo próprio (`repo/metadata.1.json`) em vez do catálogo padrão da GrapheneOS.
+- Gera/atualiza o catálogo com `tools/generate_repo.py` (GitHub releases + pacotes copiados do espelho da GrapheneOS).
+- Suporta metadata sem assinatura (quando `REPO_PUBLIC_KEY` está vazio) e APKs por URL absoluta.
 
-## Objetivo
+## Apps no catálogo
 
-Servir como base para uma loja de aplicativos com foco em **privacidade**, permitindo apontar o cliente para um repositório de apps próprio/curado.
+- Markup (GrapheneOS)
+- Vanadium + WebView/Config (GrapheneOS)
+- Accrescent (GrapheneOS mirror)
+- Gramophone (GitHub)
+- microG Services / Companion (GitHub)
+- Aurora Store (F-Droid)
 
-## Configurar o repositório de apps
+## Build
 
-A configuração do repositório é feita em tempo de compilação via campos do `BuildConfig` (lidos de variáveis de ambiente no build):
-
-- `REPO_BASE_URL` — URL base do repositório de apps (ex.: `https://exemplo.invalid/apps/`). Padrão: vazio.
-- `REPO_PUBLIC_KEY` — chave pública do repositório (formato esperado pelo cliente). Padrão: vazio.
-- `REPO_KEY_VERSION` — versão da chave do repositório. Padrão: `0`.
-
-Exemplo (defina os valores do **seu** repositório; não use/compartilhe segredos em commits):
-
-```bash
-export REPO_BASE_URL="https://seu-servidor.exemplo/repo/"
-export REPO_PUBLIC_KEY="SUA_CHAVE_PUBLICA_AQUI"
-export REPO_KEY_VERSION="1"
-./gradlew assembleDebug
-```
-
-> Observação: sem um `REPO_BASE_URL`/chave válidos configurados, o app não terá um catálogo padrão para listar/instalar.
-
-## Como compilar
-
-### Pré-requisitos
-
-- JDK 17
-- Android SDK 37.0 (Build Tools 37.0.0, `compileSdk`/`targetSdk` 37)
-- NDK 30.0.16248370
-- Rust com targets Android instalados (para as dependências nativas usadas pelo projeto, ex. via `rustup target add ...` para os alvos Android necessários)
-
-### Build
+Requisitos: JDK 17, Android SDK (API/Build-Tools 37), NDK, Rust (`aarch64-linux-android`, `x86_64-linux-android`).
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-O APK de debug será gerado em `app/build/outputs/apk/debug/`.
+Configuração opcional (build):
 
-## Licença
+- `REPO_BASE_URL` (padrão: `https://raw.githubusercontent.com/WF-DT-Sapphire/AppStore/main/repo`)
+- `REPO_PUBLIC_KEY` (padrão: vazio)
+- `REPO_KEY_VERSION` (padrão: `0`)
 
-Este projeto mantém a licença do upstream: [MIT](LICENSE) (GrapheneOS).
+## Assinatura (release)
+
+Crie `keystore.properties` na raiz (não versionar):
+
+```properties
+storeFile=/caminho/appstore.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```

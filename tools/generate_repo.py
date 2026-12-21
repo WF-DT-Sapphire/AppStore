@@ -36,7 +36,7 @@ FDROID_APPS = [
     {
         "name": "com.aurora.store",
         "fdroid": "com.aurora.store",
-        "source": "GitHub",
+        "source": "F_Droid",
         "description": "Aurora Store - cliente alternativo para a Play Store, focado em privacidade.",
     },
 ]
@@ -223,6 +223,14 @@ def main():
     }
     REPO_DIR.mkdir(parents=True, exist_ok=True)
     out = REPO_DIR / "metadata.1.json"
+    # keep previous timestamp when package content is unchanged (avoids noisy commits)
+    if out.exists():
+        try:
+            old = json.loads(out.read_text())
+            if old.get("packages") == packages and isinstance(old.get("time"), int):
+                meta["time"] = old["time"]
+        except Exception:
+            pass
     out.write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(f"wrote {out} ({len(packages)} packages)", file=sys.stderr)
 

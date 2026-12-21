@@ -146,6 +146,7 @@ enum class PackageSource(@param:StringRes val uiName: Int) {
     Mirror(R.string.pkg_source_mirror),
     Google(R.string.pkg_source_google),
     GitHub(R.string.pkg_source_github),
+    F_Droid(R.string.pkg_source_fdroid),
 }
 
 class RPackageGroup(val name: String) {
@@ -163,7 +164,7 @@ class RPackageContainer(val repo: Repo, val packageName: String,
     val description = json.opt("description") as String?
     val source: PackageSource = (json.opt("source") as String?).let {
         if (it != null) {
-            PackageSource.valueOf(it)
+            runCatching { PackageSource.valueOf(it) }.getOrDefault(PackageSource.GitHub)
         } else {
             PackageSource.GrapheneOS_build
         }
@@ -204,8 +205,8 @@ class RPackageContainer(val repo: Repo, val packageName: String,
             }
         }
     }
-    val iconSha256: String? = if (iconUrl != null) json.getString("iconSha256") else null
-    val iconSize: Int = if (iconUrl != null) json.getInt("iconSize") else 0
+    val iconSha256: String? = if (iconUrl != null) json.optString("iconSha256").ifEmpty { null } else null
+    val iconSize: Int = if (iconUrl != null) json.optInt("iconSize", 0) else 0
 
     // Used for setting release channel for packages that are closely linked together.
     // This allows to significantly simplify the dependency resolution process (otherwise release

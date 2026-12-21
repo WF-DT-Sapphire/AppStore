@@ -158,8 +158,12 @@ class InstallTask(
                 if (rPackage.hasV4Signatures) {
                     apks.forEach { apk ->
                         launch {
-                            val name = "${apk.name}.idsig"
-                            obtainAndWriteV4OrFsvSigSignature(name, name,
+                            val apkUrl = apk.downloadUrl(apk.name)
+                            val isDirect = apkUrl.startsWith("https://")
+                            val baseName = apkSessionName(apk)
+                            val sessionName = "$baseName.idsig"
+                            val downloadName = if (isDirect) "$apkUrl.idsig" else "${apk.name}.idsig"
+                            obtainAndWriteV4OrFsvSigSignature(downloadName, sessionName,
                                 apk.v4SignatureSize.toLong(), apk.v4SignatureSha256!!, session)
                         }
                     }
@@ -170,10 +174,13 @@ class InstallTask(
                     if (certId != null) {
                         apks.forEach { apk ->
                             launch {
-                                val downloadName = "${apk.name}.${certId}.fsv_sig"
+                                val apkUrl = apk.downloadUrl(apk.name)
+                                val isDirect = apkUrl.startsWith("https://")
+                                val baseName = apkSessionName(apk)
                                 // OS requires this format for file name that is written into session
-                                val name = "${apk.name}.fsv_sig"
-                                obtainAndWriteV4OrFsvSigSignature(downloadName, name,
+                                val sessionName = "$baseName.fsv_sig"
+                                val downloadName = if (isDirect) "$apkUrl.$certId.fsv_sig" else "${apk.name}.$certId.fsv_sig"
+                                obtainAndWriteV4OrFsvSigSignature(downloadName, sessionName,
                                     apk.fsvSignatureSize.toLong(), apk.fsvSignatureSha256!!, session,
                                     // fsv_sig signatures are small (typically under 1K) and don't compress well
                                     disableCompression = true)
@@ -311,7 +318,7 @@ class InstallTask(
         val isDirectUrl = directUrl.startsWith("https://")
 
         val fileName = if (isDirectUrl) {
-            apk.name.substringAfterLast('/')
+            apkSessionName(apk)
         } else {
             StringBuilder(apk.name).run {
                 append('.')
@@ -341,7 +348,12 @@ class InstallTask(
                 if (curSize == fullSize) {
                     downloadProgress.getAndAdd(curSize)
                     if (isDirectUrl) {
-                        writeApkDirectly(fd.v, apk, session)
+                        try {
+                            writeApkDirectly(fd.v, apk, session)
+                        } catch (e: GeneralSecurityException) {
+                            runCatching { File(path).delete() }
+                            throw e
+                        }
                     } else {
                         uncompressAndWriteApk(fd.v, path, fullSize, apk, deltaBaseFd, session)
                     }
@@ -370,7 +382,12 @@ class InstallTask(
                         fsyncAndRename(tmpFd.v, tmpPath, path)
                     }
                     if (isDirectUrl) {
-                        writeApkDirectly(tmpFd.v, apk, session)
+                        try {
+                            writeApkDirectly(tmpFd.v, apk, session)
+                        } catch (e: GeneralSecurityException) {
+                            runCatching { File(path).delete() }
+                            throw e
+                        }
                     } else {
                         uncompressAndWriteApk(tmpFd.v, path, fullSize, apk, deltaBaseFd, session)
                     }
@@ -388,7 +405,12 @@ class InstallTask(
                 fsyncAndRename(tmpFd.v, tmpPath, path)
             }
             if (isDirectUrl) {
-                writeApkDirectly(tmpFd.v, apk, session)
+                try {
+                    writeApkDirectly(tmpFd.v, apk, session)
+                } catch (e: GeneralSecurityException) {
+                    runCatching { File(path).delete() }
+                    throw e
+                }
             } else {
                 uncompressAndWriteApk(tmpFd.v, path, fullSize, apk, deltaBaseFd, session)
             }

@@ -35,6 +35,7 @@
     <string name="pkg_source_mirror">Espelho</string>
     <string name="pkg_source_google">Google (espelho)</string>
     <string name="pkg_source_github">GitHub</string>
+    <string name="pkg_source_fdroid">F-Droid</string>
 
     <string name="settings">Configurações</string>
     <string name="open_settings">Abrir configurações</string>

@@ -8,13 +8,6 @@ GRAPHENEOS_META = "https://apps.grapheneos.org/metadata.1.0.sjson"
 # Apps to pull from GitHub releases (always latest)
 GITHUB_APPS = [
     {
-        "name": "md.obsidian",
-        "repo": "obsidianmd/obsidian-releases",
-        "asset_regex": r"Obsidian-.*\.apk$",
-        "source": "GitHub",
-        "description": "Obsidian - um app de anotações e base de conhecimento em Markdown, com foco em privacidade.",
-    },
-    {
         "name": "org.akanework.gramophone",
         "repo": "FoedusProgramme/Gramophone",
         "asset_regex": r"Gramophone-.*release\.apk$",

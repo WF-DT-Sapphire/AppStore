@@ -395,8 +395,11 @@ class InstallTask(
     }
 
     private suspend fun obtainAndWriteV4OrFsvSigSignature(downloadName: String, name: String, size: Long, sha256: ByteArray, session: Session, disableCompression: Boolean = false) {
+        val isDirect = downloadName.startsWith("https://")
+        val localName = if (isDirect) downloadName.substringAfterLast('/').substringBefore('?').substringBefore('#') else downloadName
+        val sessionName = if (isDirect) name.substringAfterLast('/').substringBefore('?').substringBefore('#') else name
         val logTag = "obtainApkSignature"
-        val file = File(apksDir, downloadName)
+        val file = File(apksDir, localName)
         val path = file.path
 
         // v4 and fsv_sig signatures are usually small, skip download resume support for simplicity
@@ -414,7 +417,7 @@ class InstallTask(
                 } else {
                     lseekToStart(fd.v)
                     FileInputStream(fd.v).use { inputStream ->
-                        session.openWrite(name, 0, size).use { outputStream ->
+                        session.openWrite(sessionName, 0, size).use { outputStream ->
                             inputStream.copyTo2(size, outputStream, job, path)
                             written = true
                         }
@@ -431,7 +434,7 @@ class InstallTask(
             val downloadProgress = AtomicLong()
 
             httpDownloadSemaphore.withPermit {
-                val url = "$REPO_BASE_URL/packages/${rPackage.manifestPackageName}/${rPackage.versionCode}/$downloadName"
+                val url = if (isDirect) downloadName else "$REPO_BASE_URL/packages/${rPackage.manifestPackageName}/${rPackage.versionCode}/$downloadName"
 
                 openConnection(params.network, url) {
                     if (disableCompression) {
@@ -460,8 +463,8 @@ class InstallTask(
             fsyncAndRename(tmpFd.v, tmpPath, path)
 
             FileInputStream(tmpFd.v).use { inputStream ->
-                session.openWrite(name, 0, size).use { outputStream ->
-                    inputStream.copyTo2(size, outputStream, job, name)
+                session.openWrite(sessionName, 0, size).use { outputStream ->
+                    inputStream.copyTo2(size, outputStream, job, sessionName)
                 }
             }
         }

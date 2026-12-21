@@ -34,6 +34,7 @@ GITHUB_APPS = [
         "asset_regex": r"com\.android\.vending-\d+\.apk$",
         "source": "GitHub",
         "description": "microG Companion (Vending) - complemento para apps que dependem da Play Store.",
+        "isTopLevel": False,
     },
 ]
 
@@ -120,7 +121,7 @@ def build_github_package(spec, aapt, apksigner, tmpdir):
         "description": spec.get("description", ""),
         "signatures": [cert],
         "noCode": False,
-        "isTopLevel": True,
+        "isTopLevel": spec.get("isTopLevel", True),
         "isSharedLibrary": False,
         "variants": {
             str(version_code): {

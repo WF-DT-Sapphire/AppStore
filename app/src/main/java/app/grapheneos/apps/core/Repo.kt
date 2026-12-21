@@ -145,6 +145,7 @@ enum class PackageSource(@param:StringRes val uiName: Int) {
     GrapheneOS_build(R.string.pkg_source_grapheneos_build),
     Mirror(R.string.pkg_source_mirror),
     Google(R.string.pkg_source_google),
+    GitHub(R.string.pkg_source_github),
 }
 
 class RPackageGroup(val name: String) {

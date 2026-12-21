@@ -47,6 +47,7 @@ COPY_FROM_GRAPHENEOS = [
     "app.vanadium.browser",
     "app.vanadium.config",
     "app.vanadium.webview",
+    "app.accrescent.client",
 ]
 
 def gh_get(url):

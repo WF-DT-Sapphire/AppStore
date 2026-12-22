@@ -35,6 +35,12 @@ class UpdatesScreen : PackageListFragment<UpdatesScreenBinding>(), MenuProvider 
     override fun onViewsCreated(views: UpdatesScreenBinding, savedInstanceState: Bundle?) {
         createListAdapter(views.updatesList)
 
+        views.placeholderRetry.setOnClickListener {
+            CoroutineScope(Dispatchers.Main).launch {
+                app.grapheneos.apps.PackageStates.requestRepoUpdate(force = true, isManuallyRequested = true)
+            }
+        }
+
         views.updateOrCancelAll.setOnClickListener {
             model.cancelableJobs?.let {
                 it.forEach { it.cancel() }
@@ -100,7 +106,7 @@ class UpdatesScreen : PackageListFragment<UpdatesScreenBinding>(), MenuProvider 
         val isListNotEmpty = list.isNotEmpty()
 
         views().apply {
-            placeholderText.isGone = isListNotEmpty
+            placeholderContainer.isGone = isListNotEmpty
             updatesList.isVisible = isListNotEmpty
 
             updateCount.apply {

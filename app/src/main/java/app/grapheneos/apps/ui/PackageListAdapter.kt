@@ -112,6 +112,28 @@ fun PackageListItemBinding.set(fragment: Fragment, pkgState: PackageState) {
         status.maybeSetText(pkgState.statusString(status.context))
     }
 
+    val installTask = pkgState.installTask
+    val isInstalling = pkgState.status() == app.grapheneos.apps.core.PackageState.Status.INSTALLING
+    if (isInstalling) {
+        installProgress.isGone = false
+        if (installTask != null && installTask.state == app.grapheneos.apps.core.InstallTask.STATE_DOWNLOADING) {
+            val total = installTask.downloadTotal.get()
+            val progress = installTask.downloadProgress.get()
+            if (total > 0L) {
+                installProgress.isIndeterminate = false
+                installProgress.max = 1000
+                installProgress.setProgressCompat(((progress.toDouble() / total.toDouble()) * 1000.0).toInt().coerceIn(0, 1000), true)
+            } else {
+                installProgress.isIndeterminate = true
+            }
+        } else {
+            installProgress.isIndeterminate = true
+        }
+    } else {
+        installProgress.isGone = true
+        installProgress.setProgressCompat(0, false)
+    }
+
     root.tag = pkgState
 }
 

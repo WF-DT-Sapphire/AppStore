@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import app.grapheneos.apps.core.PackageSource
+import app.grapheneos.apps.core.PackageState
 import app.grapheneos.apps.core.mainHandler
 import app.grapheneos.apps.databinding.SearchScreenBinding
 import app.grapheneos.apps.util.requestKeyboard
@@ -17,12 +18,15 @@ import java.util.EnumSet
 class SearchScreen : PackageListFragment<SearchScreenBinding>() {
     private val model by viewModels<SearchScreenVM>()
 
+    enum class SortMode { NAME, SOURCE, STATUS }
+
     class SearchScreenVM : ViewModel() {
         var searchQuery = MutableLiveData("")
 
         private val selectedSourcesSet: EnumSet<PackageSource> = EnumSet.noneOf(PackageSource::class.java)
 
         val selectedSources = MutableLiveData(selectedSourcesSet)
+        val sortMode = MutableLiveData(SortMode.NAME)
 
         fun modifyFilter(filter: PackageSource, isChecked: Boolean) {
             if (isChecked) selectedSourcesSet.add(filter) else selectedSourcesSet.remove(filter)
@@ -77,32 +81,71 @@ class SearchScreen : PackageListFragment<SearchScreenBinding>() {
                 model.modifyFilter(it.value, isChecked)
             }
         }
+
+        fun applySort(mode: SortMode) {
+            if (model.sortMode.value != mode) {
+                model.sortMode.value = mode
+            } else {
+                updateList()
+            }
+        }
+
+        views.sortByName.setOnClickListener { applySort(SortMode.NAME) }
+        views.sortBySource.setOnClickListener { applySort(SortMode.SOURCE) }
+        views.sortByStatus.setOnClickListener { applySort(SortMode.STATUS) }
+
+        model.sortMode.observe(viewLifecycleOwner) { mode ->
+            views.sortByName.isChecked = mode == SortMode.NAME
+            views.sortBySource.isChecked = mode == SortMode.SOURCE
+            views.sortByStatus.isChecked = mode == SortMode.STATUS
+            updateList()
+        }
     }
 
     override fun updateList() {
-        val selectedSources = model.selectedSources.value!!
-        val query = model.searchQuery.value!!
+        val selectedSources = model.selectedSources.value ?: EnumSet.noneOf(PackageSource::class.java)
+        val query = model.searchQuery.value ?: ""
+        val sort = model.sortMode.value ?: SortMode.NAME
         val list = packages.values.filter {
             val pkg = it.rPackage
             var res = false
             if (pkg.common.isTopLevel) {
                 if (query.isEmpty()) {
-                    res = selectedSources.contains(pkg.source)
+                    res = selectedSources.isEmpty() || selectedSources.contains(pkg.source)
                 } else if (pkg.label.contains(query, ignoreCase = true)) {
                     res = selectedSources.isEmpty() || selectedSources.contains(pkg.source)
                 }
             }
             res
-        }.sortedWith { a, b ->
-            val pkg1 = a.rPackage
-            val pkg2 = b.rPackage
-            var res = pkg1.source.compareTo(pkg2.source)
-            if (res == 0) {
-                res = pkg1.label.compareTo(pkg2.label)
-            }
-            res
-        }
+        }.sortedWith { a, b -> comparePackages(a, b, sort) }
 
         listAdapter.updateList(list)
     }
+
+    private fun comparePackages(a: PackageState, b: PackageState, mode: SortMode): Int {
+        val pkg1 = a.rPackage
+        val pkg2 = b.rPackage
+        return when (mode) {
+            SortMode.NAME -> pkg1.label.compareTo(pkg2.label, ignoreCase = true).ifZero {
+                pkg1.source.compareTo(pkg2.source)
+            }
+            SortMode.SOURCE -> pkg1.source.compareTo(pkg2.source).ifZero {
+                pkg1.label.compareTo(pkg2.label, ignoreCase = true)
+            }
+            SortMode.STATUS -> statusRank(a).compareTo(statusRank(b)).ifZero {
+                pkg1.label.compareTo(pkg2.label, ignoreCase = true)
+            }
+        }
+    }
+
+    private fun statusRank(state: PackageState): Int = when (state.status()) {
+        PackageState.Status.INSTALLING -> 0
+        PackageState.Status.OUT_OF_DATE -> 1
+        PackageState.Status.UP_TO_DATE -> 2
+        PackageState.Status.DISABLED -> 3
+        PackageState.Status.NOT_INSTALLED -> 4
+        PackageState.Status.SHARED_LIBRARY -> 5
+    }
+
+    private inline fun Int.ifZero(block: () -> Int): Int = if (this != 0) this else block()
 }

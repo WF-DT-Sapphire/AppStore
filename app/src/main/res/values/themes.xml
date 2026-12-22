@@ -2,9 +2,25 @@
 
     <style name="Theme.Apps.DayNight" parent="Theme.Apps" />
 
-    <style name="Theme.Apps" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Apps" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/background_black</item>
+        <item name="android:colorBackground">@color/background_black</item>
+        <item name="colorSurface">@color/background_black</item>
+        <item name="colorSurfaceContainerLowest">@color/background_black</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_high</item>
+        <item name="colorPrimary">@color/accent_primary</item>
+        <item name="colorOnPrimary">@color/on_accent_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_primary_container_text</item>
+        <item name="colorSecondaryContainer">@color/accent_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/accent_primary_container_text</item>
+        <item name="colorOutlineVariant">@color/outline_subtle</item>
+        <item name="materialCardViewElevatedStyle">@style/Widget.Apps.Card</item>
     </style>
 </resources>

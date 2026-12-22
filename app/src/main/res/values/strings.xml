@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">App Store</string>
+    <string name="app_name">Store</string>
 
     <string name="pkg_status_disabled">Disabled</string>
     <string name="pkg_status_update_available">Update available (%1$s)</string>
@@ -146,4 +146,15 @@
     <string name="notification_permission_dialog_message">Allow the notification permission to get notified of app updates, download and installation status.</string>
 
     <string name="dont_show_again">Don\'t show again</string>
+
+    <string name="btn_retry">Try again</string>
+    <string name="empty_no_updates">No updates available</string>
+    <string name="empty_no_apps">No apps to show</string>
+    <string name="sort_by_name">Name</string>
+    <string name="sort_by_source">Source</string>
+    <string name="sort_by_status">Status</string>
+    <string name="search_filter_label">Filter by source</string>
+    <string name="search_sort_label">Sort by</string>
+    <string name="pref_category_appearance">Appearance</string>
+    <string name="pref_use_dynamic_color_restart">Restart the app to fully apply the theme change</string>
 </resources>

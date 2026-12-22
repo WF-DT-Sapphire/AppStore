@@ -135,17 +135,23 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
 
             var hideLatestVersionText = false
 
+            var installedVisible = false
             pkgState.osPackageInfo.let {
                 if (it != null) {
                     installedVersion.maybeSetText(it.versionName ?: it.longVersionCode.toString())
                     hideLatestVersionText = pkgState.rPackage.versionCode == it.longVersionCode
                 }
-                installedVersionLabel.isVisible = it != null
-                installedVersion.isVisible = it != null
+                installedVisible = it != null
+                installedVersionLabel.isVisible = installedVisible
+                installedVersion.isVisible = installedVisible
+                views().installedVersionColumn.isVisible = installedVisible
             }
 
-            availableVersion.isGone = hideLatestVersionText
-            availableVersionLabel.isGone = hideLatestVersionText
+            val availableVisible = !hideLatestVersionText
+            availableVersion.isVisible = availableVisible
+            availableVersionLabel.isVisible = availableVisible
+            views().availableVersionColumn.isVisible = availableVisible
+            views().versionInfoRow.isVisible = installedVisible || availableVisible
 
             if (!hideLatestVersionText) {
                 availableVersion.maybeSetText(rPackage.versionName)
@@ -245,6 +251,7 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                 primary.isGone = true
             }
         }
+        views.actionBtns.isVisible = primary.isVisible || secondary.isVisible
     }
 
     private fun setAction(btn: Button, text: Int, action: Runnable) {

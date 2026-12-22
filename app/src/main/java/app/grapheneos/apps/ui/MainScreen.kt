@@ -48,6 +48,12 @@ open class MainScreen : PackageListFragment<MainScreenBinding>(), MenuProvider {
             }
         }
 
+        views.placeholderRetry.setOnClickListener {
+            CoroutineScope(Dispatchers.Main).launch {
+                PackageStates.requestRepoUpdate(force = true, isManuallyRequested = true)
+            }
+        }
+
         // Block for a bit if repo metadata is still being obtained to avoid showing refresh indicator
         // that would almost always would be hidden very soon (10s to low 100s of milliseconds).
         // Repo metadata is cached, so this will happen only if it was never successfully obtained
@@ -84,7 +90,7 @@ open class MainScreen : PackageListFragment<MainScreenBinding>(), MenuProvider {
         val views = views()
         val isDummyRepo = PackageStates.repo.isDummy
         val showPlaceholder = isDummyRepo && error != null
-        views.placeholderText.isVisible = showPlaceholder
+        views.placeholderContainer.isVisible = showPlaceholder
         views.appList.isInvisible = showPlaceholder
         views.swipeRefreshContainer.isRefreshing = false
 

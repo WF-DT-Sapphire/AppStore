@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Loja de Apps</string>
+    <string name="app_name">Store</string>
 
     <string name="pkg_status_disabled">Desativado</string>
     <string name="pkg_status_update_available">Atualização disponível (%1$s)</string>
@@ -146,4 +146,15 @@
     <string name="notification_permission_dialog_message">Permita notificações para ser avisado sobre atualizações de apps, status de download e instalação.</string>
 
     <string name="dont_show_again">Não mostrar novamente</string>
+
+    <string name="btn_retry">Tentar novamente</string>
+    <string name="empty_no_updates">Nenhuma atualização disponível</string>
+    <string name="empty_no_apps">Nenhum app para mostrar</string>
+    <string name="sort_by_name">Nome</string>
+    <string name="sort_by_source">Fonte</string>
+    <string name="sort_by_status">Status</string>
+    <string name="search_filter_label">Filtrar por fonte</string>
+    <string name="search_sort_label">Ordenar por</string>
+    <string name="pref_category_appearance">Aparência</string>
+    <string name="pref_use_dynamic_color_restart">Reinicie o app para aplicar totalmente a mudança de tema</string>
 </resources>

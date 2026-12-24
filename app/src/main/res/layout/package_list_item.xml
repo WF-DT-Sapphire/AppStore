@@ -48,28 +48,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            app:layout_constraintEnd_toStartOf="@id/quick_action_btn"
-            app:layout_goneMarginEnd="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/pkg_name"
             app:layout_constraintTop_toBottomOf="@+id/pkg_name"
             tools:text="@string/pkg_source_grapheneos" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/quick_action_btn"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
-            android:focusable="true"
-            android:minWidth="48dp"
-            android:visibility="gone"
-            android:textSize="12sp"
-            app:cornerRadius="14dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="@string/btn_install" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/status"
@@ -80,8 +62,7 @@
             android:layout_marginEnd="8dp"
             android:text="@string/pkg_status_installed"
             app:layout_constraintBottom_toTopOf="@+id/install_progress"
-            app:layout_constraintEnd_toStartOf="@id/quick_action_btn"
-            app:layout_goneMarginEnd="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/publisher"
             app:layout_constraintTop_toBottomOf="@+id/publisher"
             app:layout_goneMarginBottom="16dp" />
@@ -97,8 +78,7 @@
             app:indicatorTrackGapSize="0dp"
             app:trackCornerRadius="999dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/quick_action_btn"
-            app:layout_goneMarginEnd="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/status"
             app:layout_constraintTop_toBottomOf="@+id/status"
             tools:visibility="visible" />

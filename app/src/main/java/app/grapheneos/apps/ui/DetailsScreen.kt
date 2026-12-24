@@ -291,11 +291,6 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                 uninstall()
                 true
             }
-            R.id.release_channel_dialog -> {
-                findNavController().navigate(
-                    DetailsScreenDirections.actionDetailsScreenToReleaseChannelDialog(pkgState.pkgName))
-                true
-            }
             else -> super.onMenuItemSelected(menuItem)
         }
     }

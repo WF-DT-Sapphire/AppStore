@@ -155,6 +155,4 @@
     <string name="sort_by_status">Status</string>
     <string name="search_filter_label">Filtrar por fonte</string>
     <string name="search_sort_label">Ordenar por</string>
-    <string name="pref_category_appearance">Aparência</string>
-    <string name="pref_use_dynamic_color_restart">Reinicie o app para aplicar totalmente a mudança de tema</string>
 </resources>

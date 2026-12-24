@@ -47,13 +47,8 @@ class ApplicationImpl : Application(), ActivityLifecycleCallbacks {
 
         AutoUpdatePrefs.setupJobs()
 
-        val prefs = getSharedPreferences(getString(R.string.pref_file_settings), Context.MODE_PRIVATE)
-        val useDynamic = prefs.getBoolean(getString(R.string.pref_key_use_dynamic_color), resources.getBoolean(R.bool.pref_def_use_dynamic_color))
-        if (useDynamic) {
-            com.google.android.material.color.DynamicColors.applyToActivitiesIfAvailable(this)
-        } else {
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
-        }
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+            androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
         registerActivityLifecycleCallbacks(this)
     }
 

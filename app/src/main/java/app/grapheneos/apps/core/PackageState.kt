@@ -218,13 +218,8 @@ class PackageState(val pkgName: String, val id: Long) {
     }
 
     fun preferredReleaseChannel(rPackageContainer: RPackageContainer = this.rPackage.common): ReleaseChannel {
-        val group = rPackageContainer.group
-        val override = if (group != null) {
-            group.releaseChannelOverride
-        } else {
-            releaseChannelOverride
-        }
-        return override ?: PackageStates.defaultReleaseChannel
+        // Always use the stable release channel.
+        return ReleaseChannel.stable
     }
 }
 

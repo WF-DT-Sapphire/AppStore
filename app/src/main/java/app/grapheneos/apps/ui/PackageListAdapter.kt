@@ -15,7 +15,6 @@ import androidx.viewbinding.ViewBinding
 import app.grapheneos.apps.NavGraphDirections
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.PackageState
-import app.grapheneos.apps.core.ReleaseChannel
 import app.grapheneos.apps.databinding.PackageListItemBinding
 import app.grapheneos.apps.util.maybeSetText
 import com.bumptech.glide.Glide
@@ -99,12 +98,6 @@ fun PackageListItemBinding.set(fragment: Fragment, pkgState: PackageState) {
 
     publisher.maybeSetText(rPackage.source.uiName)
 
-    val releaseChannel = pkgState.preferredReleaseChannel()
-    val isStable = releaseChannel == ReleaseChannel.stable
-    releaseTag.isGone = isStable
-    if (!isStable) {
-        releaseTag.maybeSetText(releaseChannel.uiName)
-    }
 
     if (fragment is UpdatesScreen && pkgState.status() == PackageState.Status.OUT_OF_DATE) {
         status.maybeSetText(pkgState.getDownloadSizeUiString())

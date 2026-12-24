@@ -19,9 +19,6 @@
         <argument
             android:name="pkgName"
             app:argType="string" />
-        <action
-            android:id="@+id/action_detailsScreen_to_releaseChannelDialog"
-            app:destination="@id/release_channel_dialog" />
     </fragment>
 
     <action
@@ -44,15 +41,6 @@
         android:name="app.grapheneos.apps.ui.UpdatesScreen"
         android:label="@string/updates_screen_title"
         tools:layout="@layout/updates_screen" />
-
-    <dialog
-        android:id="@+id/release_channel_dialog"
-        android:name="app.grapheneos.apps.ui.ReleaseChannelDialog"
-        android:label="SwitchChannel">
-        <argument
-            android:name="pkgName"
-            app:argType="string" />
-    </dialog>
 
     <dialog
         android:id="@+id/error_dialog"

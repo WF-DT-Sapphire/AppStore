@@ -56,11 +56,6 @@
     <string name="pref_key_always_allow_nocode_updates">always_allow_nocode_updates</string>
     <bool name="pref_def_always_allow_noCode_updates">true</bool>
 
-    <string name="pref_key_use_dynamic_color" translatable="false">use_dynamic_color</string>
-    <bool name="pref_def_use_dynamic_color">false</bool>
-    <string name="pref_use_dynamic_color">Dynamic color (system)</string>
-    <string name="pref_use_dynamic_color_summary_on">Use system dynamic colors instead of the fixed black theme</string>
-    <string name="pref_use_dynamic_color_summary_off">Use the fixed black Store theme</string>
 
     <string name="pref_background_update_check">Check for updates</string>
     <string name="pref_background_update_check_summary_on">Periodically check for updates in the background</string>

@@ -62,10 +62,6 @@ class SettingsScreen : Fragment() {
         bindSwitch(b.switchBackgroundCheck, b.rowBackgroundCheck, R.string.pref_key_background_update_check) { render() }
         bindSwitch(b.switchAutoUpdate, b.rowAutoUpdate, R.string.pref_key_auto_update_packages) { }
         bindSwitch(b.switchNocodeUpdates, b.rowNocodeUpdates, R.string.pref_key_always_allow_nocode_updates) { render() }
-        bindSwitch(b.switchDynamicColor, b.rowDynamicColor, R.string.pref_key_use_dynamic_color) {
-            render()
-            android.widget.Toast.makeText(requireContext(), R.string.pref_use_dynamic_color_restart, android.widget.Toast.LENGTH_SHORT).show()
-        }
 
         b.rowCheckInterval.setOnClickListener { showIntervalDialog() }
         b.rowNetworkType.setOnClickListener { showNetworkTypeDialog() }
@@ -87,16 +83,11 @@ class SettingsScreen : Fragment() {
             key(R.string.pref_key_always_allow_nocode_updates),
             resources.getBoolean(R.bool.pref_def_always_allow_noCode_updates),
         )
-        val dynamicColor = prefs.getBoolean(
-            key(R.string.pref_key_use_dynamic_color),
-            resources.getBoolean(R.bool.pref_def_use_dynamic_color),
-        )
 
         suppressSwitchCallbacks = true
         b.switchBackgroundCheck.isChecked = bgEnabled
         b.switchAutoUpdate.isChecked = autoUpdate
         b.switchNocodeUpdates.isChecked = nocode
-        b.switchDynamicColor.isChecked = dynamicColor
         suppressSwitchCallbacks = false
 
         b.summaryBackgroundCheck.setText(
@@ -106,11 +97,6 @@ class SettingsScreen : Fragment() {
         b.summaryNocodeUpdates.setText(
             if (nocode) R.string.pref_always_allow_noCode_updates_summary_on
             else R.string.pref_always_allow_noCode_updates_summary_off
-        )
-
-        b.summaryDynamicColor.setText(
-            if (dynamicColor) R.string.pref_use_dynamic_color_summary_on
-            else R.string.pref_use_dynamic_color_summary_off
         )
 
         b.valueCheckInterval.text = currentIntervalLabel()

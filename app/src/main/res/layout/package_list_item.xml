@@ -34,37 +34,12 @@
             android:textStyle="bold"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toTopOf="@+id/publisher"
-            app:layout_constraintEnd_toStartOf="@+id/release_tag"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@id/pkg_icon"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_chainStyle="packed"
             tools:text="Package name" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/release_tag"
-            style="@style/Widget.Material3.Chip.Assist"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:checkable="false"
-            android:clickable="false"
-            android:contextClickable="false"
-            android:longClickable="false"
-            android:textColor="?attr/colorOnSecondaryContainer"
-            android:textSize="11sp"
-            app:chipBackgroundColor="?attr/colorSecondaryContainer"
-            app:chipStrokeWidth="0dp"
-            app:chipMinHeight="15dp"
-            app:layout_constrainedWidth="true"
-            app:layout_constraintBottom_toBottomOf="@+id/pkg_name"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toEndOf="@+id/pkg_name"
-            app:layout_constraintTop_toTopOf="@+id/pkg_name"
-            tools:text="beta" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/publisher"

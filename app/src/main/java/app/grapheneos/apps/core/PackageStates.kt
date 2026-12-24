@@ -388,10 +388,8 @@ object PackageStates : LifecycleEventObserver {
         }
     }
 
-    // TODO: surface in UI
-    var defaultReleaseChannel: ReleaseChannel = ReleaseChannel.valueOf(
-        prefs.getString(defaultReleaseChannelPrefsKey, ReleaseChannel.stable.name)!!
-    ); private set
+    // Always use the stable release channel.
+    var defaultReleaseChannel: ReleaseChannel = ReleaseChannel.stable; private set
 
     // shared prefs name is a leftover from the initial version
     private val preferredReleaseChannelOverrides = getSharedPreferences("app_channel")
@@ -428,10 +426,7 @@ object PackageStates : LifecycleEventObserver {
     }
 
     fun maybeGetReleaseChannelOverride(name: String): ReleaseChannel? {
-        val ch = preferredReleaseChannelOverrides.getString(name, null)
-        if (ch != null) {
-            return ReleaseChannel.valueOf(ch)
-        }
+        // Release channel overrides are disabled; always use stable.
         return null
     }
 

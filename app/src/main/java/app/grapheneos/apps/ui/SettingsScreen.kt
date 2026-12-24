@@ -116,19 +116,17 @@ class SettingsScreen : Fragment() {
         b.valueCheckInterval.text = currentIntervalLabel()
         b.valueNetworkType.text = currentNetworkTypeLabel()
 
-        setRowEnabled(b.rowCheckInterval, b.titleCheckInterval, b.valueCheckInterval, bgEnabled)
-        setRowEnabled(b.rowAutoUpdate, b.titleAutoUpdate, null, bgEnabled)
+        setRowEnabled(b.rowCheckInterval, bgEnabled)
+        setRowEnabled(b.rowAutoUpdate, bgEnabled)
         b.switchAutoUpdate.isEnabled = bgEnabled
         b.rowAutoUpdate.isClickable = bgEnabled
-        setRowEnabled(b.rowNetworkType, b.titleNetworkType, b.valueNetworkType, bgEnabled)
+        setRowEnabled(b.rowNetworkType, bgEnabled)
     }
 
-    private fun setRowEnabled(row: View, title: View, subtitle: View?, enabled: Boolean) {
+    private fun setRowEnabled(row: View, enabled: Boolean) {
         row.isEnabled = enabled
         row.isClickable = enabled
-        row.alpha = if (enabled) 1f else 0.45f
-        title.alpha = if (enabled) 1f else 0.45f
-        subtitle?.alpha = if (enabled) 1f else 0.45f
+        row.alpha = if (enabled) 1f else 0.55f
     }
 
     private fun showIntervalDialog() {

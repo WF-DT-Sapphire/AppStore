@@ -39,6 +39,7 @@
 
                 <LinearLayout
                     android:id="@+id/row_background_check"
+                    android:contentDescription="@string/pref_background_update_check"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
@@ -90,6 +91,7 @@
 
                 <LinearLayout
                     android:id="@+id/row_check_interval"
+                    android:contentDescription="@string/pref_background_update_check_interval"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
@@ -127,6 +129,7 @@
 
                 <LinearLayout
                     android:id="@+id/row_auto_update"
+                    android:contentDescription="@string/pref_auto_update_packages"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
@@ -164,6 +167,7 @@
 
                 <LinearLayout
                     android:id="@+id/row_network_type"
+                    android:contentDescription="@string/pref_network_type_for_auto_updates"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
@@ -201,6 +205,7 @@
 
                 <LinearLayout
                     android:id="@+id/row_nocode_updates"
+                    android:contentDescription="@string/pref_always_allow_noCode_updates"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
@@ -270,6 +275,7 @@
 
                 <LinearLayout
                     android:id="@+id/row_dynamic_color"
+                    android:contentDescription="@string/pref_use_dynamic_color"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"

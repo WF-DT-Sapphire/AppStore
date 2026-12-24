@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var views: MainActivityBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(app.grapheneos.apps.R.style.Theme_Apps_DayNight)
         super.onCreate(savedInstanceState)
         val views = MainActivityBinding.inflate(layoutInflater)
         this.views = views

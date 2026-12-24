@@ -2,10 +2,15 @@
 
     <style name="Theme.Apps.DayNight" parent="Theme.Apps" />
 
+    <style name="Theme.Apps.Splash" parent="Theme.Apps">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
     <style name="Theme.Apps" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/Animation_Apps_Window</item>
         <item name="android:windowBackground">@color/background_black</item>
         <item name="android:colorBackground">@color/background_black</item>
         <item name="colorSurface">@color/background_black</item>
@@ -21,6 +26,6 @@
         <item name="colorSecondaryContainer">@color/accent_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/accent_primary_container_text</item>
         <item name="colorOutlineVariant">@color/outline_subtle</item>
-        <item name="materialCardViewElevatedStyle">@style/Widget.Apps.Card</item>
+        <item name="materialCardViewElevatedStyle">@style/Widget_Apps_Card</item>
     </style>
 </resources>

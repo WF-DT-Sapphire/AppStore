@@ -15,6 +15,9 @@ import androidx.viewbinding.ViewBinding
 import app.grapheneos.apps.NavGraphDirections
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.PackageState
+import app.grapheneos.apps.core.startPackageInstallFromUi
+import app.grapheneos.apps.core.pkgManager
+import app.grapheneos.apps.util.appDetailsIntent
 import app.grapheneos.apps.databinding.PackageListItemBinding
 import app.grapheneos.apps.util.maybeSetText
 import com.bumptech.glide.Glide
@@ -125,6 +128,33 @@ fun PackageListItemBinding.set(fragment: Fragment, pkgState: PackageState) {
     } else {
         installProgress.isGone = true
         installProgress.setProgressCompat(0, false)
+    }
+
+    quickActionBtn.let { btn ->
+        val status = pkgState.status()
+        val action: Pair<Int, () -> Unit>? = when (status) {
+            PackageState.Status.NOT_INSTALLED ->
+                R.string.btn_install to {
+                    startPackageInstallFromUi(rPackage, isUpdate = false, fragment)
+                }
+            PackageState.Status.OUT_OF_DATE ->
+                R.string.btn_update to {
+                    startPackageInstallFromUi(rPackage, isUpdate = true, fragment)
+                }
+            PackageState.Status.UP_TO_DATE -> {
+                val launchIntent = pkgManager.getLaunchIntentForPackage(pkgState.pkgName)
+                if (launchIntent != null && pkgState.pkgName != app.grapheneos.apps.core.selfPkgName) {
+                    R.string.btn_open to { fragment.startActivity(launchIntent) }
+                } else null
+            }
+            else -> null
+        }
+        btn.isGone = action == null || fragment is UpdatesScreen && status == PackageState.Status.UP_TO_DATE
+        if (action != null) {
+            btn.setText(action.first)
+            btn.contentDescription = "${rPackage.label}: ${fragment.getString(action.first)}"
+            btn.setOnClickListener { action.second() }
+        }
     }
 
     root.contentDescription = listOf(

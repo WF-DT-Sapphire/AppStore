@@ -154,4 +154,6 @@
     <string name="search_sort_label">Sort by</string>
     <string name="pref_state_on">On</string>
     <string name="pref_state_off">Off</string>
+    <string name="release_notes_show_more">Show more</string>
+    <string name="release_notes_show_less">Show less</string>
 </resources>

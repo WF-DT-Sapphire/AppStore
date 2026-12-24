@@ -11,6 +11,8 @@ import android.view.MenuItem
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import android.view.ViewTreeObserver
+import androidx.core.view.doOnLayout
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -165,11 +167,29 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                 }
             }
 
-            rPackage.releaseNotes.let {
-                releaseNotesLabel.isVisible = it != null
-                releaseNotes.isVisible = it != null
-                if (it != null) {
-                    setTextHtml(releaseNotes, it)
+            rPackage.releaseNotes.let { notes ->
+                releaseNotesLabel.isVisible = notes != null
+                releaseNotes.isVisible = notes != null
+                releaseNotesToggle.isGone = true
+                if (notes != null) {
+                    setTextHtml(releaseNotes, notes)
+                    releaseNotes.maxLines = Int.MAX_VALUE
+                    releaseNotesToggle.isGone = true
+                    releaseNotes.doOnLayout {
+                        val limit = resources.getDimensionPixelSize(R.dimen.release_notes_collapsed_height)
+                        if (releaseNotes.height > limit) {
+                            releaseNotes.maxLines = 6
+                            releaseNotesToggle.isVisible = true
+                            releaseNotesToggle.setText(R.string.release_notes_show_more)
+                            releaseNotesToggle.setOnClickListener {
+                                val expanded = releaseNotes.maxLines == Int.MAX_VALUE
+                                releaseNotes.maxLines = if (expanded) 6 else Int.MAX_VALUE
+                                releaseNotesToggle.setText(
+                                    if (expanded) R.string.release_notes_show_more
+                                    else R.string.release_notes_show_less)
+                            }
+                        }
+                    }
                 }
             }
         }

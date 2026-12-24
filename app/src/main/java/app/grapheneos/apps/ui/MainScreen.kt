@@ -101,8 +101,8 @@ open class MainScreen : PackageListFragment<MainScreenBinding>(), MenuProvider {
         if ((isDummyRepo && !shownRepoErrorUpdateDialog) || error.isNotable()) {
             shownRepoErrorUpdateDialog = true
             ErrorDialog.show(this, error)
-        } else if (error.wasUpdateManuallyRequested) {
-            Snackbar.make(views.root, R.string.unable_to_fetch_app_list, Snackbar.LENGTH_SHORT).run {
+        } else {
+            Snackbar.make(views.root, R.string.unable_to_fetch_app_list, Snackbar.LENGTH_LONG).run {
                 setAction(R.string.snackbar_action_details) { _ ->
                     ErrorDialog.show(this@MainScreen, error)
                 }

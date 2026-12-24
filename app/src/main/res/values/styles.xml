@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Widget_Apps_WindowTransition">
+        <item name="android:windowAnimationStyle">@style/Animation_Apps_Window</item>
+    </style>
+
+    <style name="Animation_Apps_Window">
+        <item name="android:activityOpenEnterAnimation">@anim/apps_fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/apps_fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/apps_fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/apps_fade_out</item>
+    </style>
+
     <style name="PackageList">
         <item name="android:layout_width">match_parent</item>
         <item name="android:paddingHorizontal">8dp</item>
@@ -7,7 +18,7 @@
         <item name="android:transitionGroup">true</item>
     </style>
 
-    <style name="Widget.Apps.Card" parent="Widget.Material3.CardView.Elevated">
+    <style name="Widget_Apps_Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/surface_container</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">1dp</item>

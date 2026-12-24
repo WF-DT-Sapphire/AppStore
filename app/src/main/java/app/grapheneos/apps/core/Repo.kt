@@ -151,7 +151,6 @@ enum class PackageSource(@param:StringRes val uiName: Int) {
 
 class RPackageGroup(val name: String) {
     val packages = mutableListOf<RPackageContainer>()
-    var releaseChannelOverride: ReleaseChannel? = null
 }
 
 // Contains properties that are common to variants of the package, and the list of variants.

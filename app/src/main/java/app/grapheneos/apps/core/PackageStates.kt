@@ -37,7 +37,6 @@ import app.grapheneos.apps.util.checkMainThread
 import app.grapheneos.apps.util.forEachEntry
 import app.grapheneos.apps.util.getPackageInfoOrNull
 import app.grapheneos.apps.util.getParcelableOrThrow
-import app.grapheneos.apps.util.getSharedPreferences
 import app.grapheneos.apps.util.intent
 import app.grapheneos.apps.util.invokeOnCompletionOnMainThread
 import app.grapheneos.apps.util.simpleName
@@ -137,10 +136,6 @@ object PackageStates : LifecycleEventObserver {
     fun updateRepo(repo: Repo) {
         checkMainThread()
 
-        repo.groups.values.forEach {
-            it.releaseChannelOverride = maybeGetReleaseChannelOverride(it.name)
-        }
-
 //        val start = SystemClock.uptimeMillis()
 
         val leftoverPackages = ArraySet(map.keys)
@@ -150,9 +145,7 @@ object PackageStates : LifecycleEventObserver {
             leftoverPackages.remove(pkgName)
 
             map.getOrPut(pkgName) {
-                PackageState(pkgName, ++prevPackageStateId).apply {
-                    releaseChannelOverride = maybeGetReleaseChannelOverride(pkgName)
-                }
+                PackageState(pkgName, ++prevPackageStateId)
             }.apply {
                 val container: RPackageContainer = entry.value
                 val pkg = container.getPackage(preferredReleaseChannel(container))
@@ -372,63 +365,8 @@ object PackageStates : LifecycleEventObserver {
         }
     }
 
-    private val defaultReleaseChannelPrefsKey = appResources.getString(R.string.pref_key_default_release_channel)
-
-    private val prefs = getSharedPreferences(R.string.pref_file_settings).also {
-        it.registerOnSharedPreferenceChangeListener { prefs, key ->
-            if (key == defaultReleaseChannelPrefsKey) {
-                defaultReleaseChannel = ReleaseChannel.valueOf(prefs.getString(defaultReleaseChannelPrefsKey, null)!!)
-
-                map.values.forEach {
-                    it.updateRPackage()
-                }
-
-                dispatchAllStatesChanged()
-            }
-        }
-    }
-
     // Always use the stable release channel.
-    var defaultReleaseChannel: ReleaseChannel = ReleaseChannel.stable; private set
-
-    // shared prefs name is a leftover from the initial version
-    private val preferredReleaseChannelOverrides = getSharedPreferences("app_channel")
-
-    fun setPreferredChannelOverride(state: PackageState, ch: ReleaseChannel) {
-        checkMainThread()
-
-        val group = state.rPackage.common.group
-
-        if (group != null) {
-            preferredReleaseChannelOverrides.edit {
-                putString(group.name, ch.name)
-            }
-
-            group.releaseChannelOverride = ch
-
-            group.packages.forEach {
-                val pkgState = getPackageState(it.packageName)
-                pkgState.updateRPackage()
-                pkgState.notifyListeners()
-            }
-
-        } else {
-            preferredReleaseChannelOverrides.edit {
-                putString(state.pkgName, ch.name)
-            }
-
-            state.releaseChannelOverride= ch
-            state.updateRPackage()
-            state.notifyListeners()
-        }
-
-        updateNumberOfOutdatedPackages()
-    }
-
-    fun maybeGetReleaseChannelOverride(name: String): ReleaseChannel? {
-        // Release channel overrides are disabled; always use stable.
-        return null
-    }
+    val defaultReleaseChannel: ReleaseChannel = ReleaseChannel.stable
 
     interface StateListener {
         fun onPackageStateChanged(state: PackageState) = Unit

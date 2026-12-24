@@ -26,15 +26,17 @@
 
         <LinearLayout
             android:id="@+id/action_btns"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:orientation="horizontal"
             android:animateLayoutChanges="true"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/pkg_item_holder">
 
-         <com.google.android.material.button.MaterialButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/secondary_action_btn"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
@@ -44,7 +46,7 @@
                 android:layout_marginEnd="8dp"
                 tools:text="@string/menu_item_uninstall" />
 
-            <com.google.android.material.button.MaterialButton
+               <com.google.android.material.button.MaterialButton
                 android:id="@+id/primary_action_btn"
                 style="?attr/materialButtonStyle"
                 android:layout_width="0dp"
@@ -223,10 +225,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="24dp"
+            android:paddingHorizontal="0dp"
             style="@style/PackageList"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/pkg_item_holder"
-            app:layout_constraintStart_toStartOf="@id/pkg_item_holder"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/dependencies_label"
             tools:itemCount="2"
             tools:listitem="@layout/package_list_item" />

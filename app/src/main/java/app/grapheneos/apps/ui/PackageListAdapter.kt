@@ -127,6 +127,11 @@ fun PackageListItemBinding.set(fragment: Fragment, pkgState: PackageState) {
         installProgress.setProgressCompat(0, false)
     }
 
+    root.contentDescription = listOf(
+        rPackage.label,
+        publisher.text,
+        status.text,
+    ).filterNotNull().joinToString(", ")
     root.tag = pkgState
 }
 

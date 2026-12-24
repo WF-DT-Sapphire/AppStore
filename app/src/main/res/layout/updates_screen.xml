@@ -80,13 +80,6 @@
             android:text="@string/empty_no_updates"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/placeholder_retry"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/btn_retry" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

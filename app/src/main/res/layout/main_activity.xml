@@ -12,7 +12,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background_black"
+        android:background="?attr/colorSurface"
         app:titleCentered="false"
         tools:menu="@menu/main_screen_menu" />
 

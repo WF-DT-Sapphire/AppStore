@@ -26,7 +26,6 @@ class PackageState(val pkgName: String, val id: Long) {
     var ignoreDeltasForVersion: Long? = null
         private set
 
-    var releaseChannelOverride: ReleaseChannel? = null
     var pkgSpecificLocales: LocaleList? = null
 
     var installTask: InstallTask? = null

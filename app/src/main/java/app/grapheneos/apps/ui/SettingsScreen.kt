@@ -107,12 +107,19 @@ class SettingsScreen : Fragment() {
         b.switchAutoUpdate.isEnabled = bgEnabled
         b.rowAutoUpdate.isClickable = bgEnabled
         setRowEnabled(b.rowNetworkType, bgEnabled)
+
+        b.switchBackgroundCheck.stateDescription = getString(
+            if (bgEnabled) R.string.pref_state_on else R.string.pref_state_off)
+        b.switchAutoUpdate.stateDescription = getString(
+            if (autoUpdate) R.string.pref_state_on else R.string.pref_state_off)
+        b.switchNocodeUpdates.stateDescription = getString(
+            if (nocode) R.string.pref_state_on else R.string.pref_state_off)
     }
 
     private fun setRowEnabled(row: View, enabled: Boolean) {
         row.isEnabled = enabled
         row.isClickable = enabled
-        row.alpha = if (enabled) 1f else 0.55f
+        row.alpha = if (enabled) 1f else 0.65f
     }
 
     private fun showIntervalDialog() {

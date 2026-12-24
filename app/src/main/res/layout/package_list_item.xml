@@ -7,7 +7,8 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
     android:layout_marginVertical="4dp"
-    android:clickable="true">
+    android:clickable="true"
+    android:focusable="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -59,19 +60,20 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:layout_marginEnd="8dp"
-            android:layout_marginBottom="16dp"
             android:text="@string/pkg_status_installed"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/install_progress"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/publisher"
-            app:layout_constraintTop_toBottomOf="@+id/publisher" />
+            app:layout_constraintTop_toBottomOf="@+id/publisher"
+            app:layout_goneMarginBottom="16dp" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/install_progress"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:layout_marginEnd="8dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="14dp"
             android:visibility="gone"
             app:indicatorTrackGapSize="0dp"
             app:trackCornerRadius="999dp"

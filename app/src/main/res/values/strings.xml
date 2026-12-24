@@ -47,7 +47,6 @@
         <item quantity="other">%d updates</item>
     </plurals>
 
-    <string name="no_available_updates">No available updates</string>
 
     <string name="cancel">Cancel</string>
     <string name="cancelling_download">Cancelling download</string>
@@ -68,7 +67,6 @@
 
     <string name="search">Search</string>
 
-    <string name="release_channel">Release channel</string>
     <string name="release_channel_alpha">Alpha</string>
     <string name="release_channel_beta">Beta</string>
     <string name="release_channel_stable">Stable</string>
@@ -149,10 +147,11 @@
 
     <string name="btn_retry">Try again</string>
     <string name="empty_no_updates">No updates available</string>
-    <string name="empty_no_apps">No apps to show</string>
     <string name="sort_by_name">Name</string>
     <string name="sort_by_source">Source</string>
     <string name="sort_by_status">Status</string>
     <string name="search_filter_label">Filter by source</string>
     <string name="search_sort_label">Sort by</string>
+    <string name="pref_state_on">On</string>
+    <string name="pref_state_off">Off</string>
 </resources>

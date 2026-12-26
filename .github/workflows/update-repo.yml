@@ -2,7 +2,7 @@ name: Update app repo metadata
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 9 1,15 * *"
   workflow_dispatch:
 
 permissions:

@@ -23,11 +23,4 @@ jobs:
           rustup target add aarch64-linux-android x86_64-linux-android
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370"
       - name: Build with Gradle
-        shell: bash
-        run: ./gradlew build --no-daemon 2>&1 | tee gradle.log
-      - name: Mostrar erro do Gradle
-        if: failure()
-        run: |
-          msg=$(grep -h 'Error: ' app/build/intermediates/lint_intermediate_text_report/*/*/lint-results-*.txt | sed "s#$GITHUB_WORKSPACE/##" | head -40)
-          msg=${msg//'%'/'%25'}
-          echo "::error::${msg//$'\n'/'%0A'}"
+        run: ./gradlew build --no-daemon

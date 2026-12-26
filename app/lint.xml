@@ -9,4 +9,6 @@
         <ignore path="src/main/res/drawable/ic_error.xml"/>
         <ignore path="src/main/res/drawable/ic_settings.xml"/>
     </issue>
+    <!-- os textos "one" sem número só aparecem com 1 item -->
+    <issue id="ImpliedQuantity" severity="ignore" />
 </lint>

@@ -69,7 +69,7 @@
             android:layout_height="40dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_check"
-            android:tint="?attr/colorOnSurfaceVariant" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/placeholder_text"

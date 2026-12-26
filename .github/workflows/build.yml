@@ -28,6 +28,6 @@ jobs:
       - name: Mostrar erro do Gradle
         if: failure()
         run: |
-          msg=$(grep -E -A25 '^e: |What went wrong' gradle.log | head -80)
+          msg=$(grep -h 'Error: ' app/build/intermediates/lint_intermediate_text_report/*/*/lint-results-*.txt | sed "s#$GITHUB_WORKSPACE/##" | head -40)
           msg=${msg//'%'/'%25'}
           echo "::error::${msg//$'\n'/'%0A'}"
